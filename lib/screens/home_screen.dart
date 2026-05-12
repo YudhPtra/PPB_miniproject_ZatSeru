@@ -6,6 +6,7 @@ import '../utils/app_colors.dart';
 import 'periodic_screen.dart';
 import 'mixing_screen.dart';
 import 'dictionary_screen.dart';
+import 'scan_screen.dart'; // ← TAMBAHAN
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -20,7 +21,6 @@ class _HomeScreenState extends State<HomeScreen> {
   final _firestoreService = FirestoreService();
   List<String> _unlockedIds = [];
 
-  // Buat page sekali saja, jangan di dalam build()
   late final List<Widget> _staticPages;
 
   @override
@@ -35,6 +35,7 @@ class _HomeScreenState extends State<HomeScreen> {
           }
         },
       ),
+      const ScanScreen(), // ← TAMBAHAN
     ];
   }
 
@@ -44,13 +45,11 @@ class _HomeScreenState extends State<HomeScreen> {
       stream: _firestoreService.getUnlockedCompounds(),
       builder: (context, snapshot) {
         if (snapshot.hasData && snapshot.data != _unlockedIds) {
-          // Jadwal update setelah frame selesai, jangan setState di dalam build
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (mounted) setState(() => _unlockedIds = snapshot.data!);
           });
         }
 
-        // Gabungkan static pages + dictionary yang butuh unlockedIds
         final pages = [
           ..._staticPages,
           CompoundDictionaryScreen(unlockedIds: _unlockedIds),
@@ -93,7 +92,6 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ],
           ),
-          // Pakai IndexedStack supaya tab tidak di-rebuild saat pindah
           body: IndexedStack(
             index: _currentIndex,
             children: pages,
@@ -106,6 +104,8 @@ class _HomeScreenState extends State<HomeScreen> {
             selectedLabelStyle:
                 GoogleFonts.nunito(fontWeight: FontWeight.w700),
             unselectedLabelStyle: GoogleFonts.nunito(),
+            // Perlu type: fixed kalau item > 3
+            type: BottomNavigationBarType.fixed,
             items: const [
               BottomNavigationBarItem(
                 icon: Icon(Icons.grid_view_rounded),
@@ -114,6 +114,10 @@ class _HomeScreenState extends State<HomeScreen> {
               BottomNavigationBarItem(
                 icon: Icon(Icons.science_outlined),
                 label: 'Lab Mixing',
+              ),
+              BottomNavigationBarItem(
+                icon: Icon(Icons.document_scanner_outlined), // ← TAMBAHAN
+                label: 'Scan',
               ),
               BottomNavigationBarItem(
                 icon: Icon(Icons.menu_book_outlined),
